@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tạo mã">
+<meta name="theme-color" content="#1e3a8a">
+<title>Tạo mã kích hoạt T.concrete</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="kieu.css">
+</head>
+<body>
+<header><h1>Tạo mã kích hoạt</h1><button id="nutKhoa" class="nhe" hidden>Khóa lại</button></header>
+<main>
+<p id="bao" role="alert" hidden></p>
+
+<section id="manNap" hidden>
+  <div class="the">
+    <h2>Nạp khóa vào điện thoại</h2>
+    <p id="nhacManChinh" class="nhac" hidden>Bạn đang mở trong trình duyệt. Hãy thêm trang này vào màn hình chính trước: bấm nút Chia sẻ của Safari, chọn <b>Thêm vào MH chính</b>, rồi mở từ biểu tượng đó và nạp khóa. Nạp ở đây thì ứng dụng ngoài màn hình chính không thấy.</p>
+    <label for="tepKhoa">File khóa đã mã hóa (khoa-ma-hoa.txt)</label>
+    <input type="file" id="tepKhoa" accept=".txt,text/plain">
+    <label for="mkNap">Mật khẩu đã đặt trên máy tính</label>
+    <input type="password" id="mkNap" autocomplete="current-password">
+    <button id="nutNap" class="chinh">Nạp khóa</button>
+  </div>
+  <details class="the" id="phanMayTinh">
+    <summary>Trên máy tính: mã hóa khóa trước khi chuyển</summary>
+    <p>Làm bước này trên máy tính có thư mục <b>T.concrete - KHOA BI MAT</b>. Khóa được mã hóa ngay trên máy, không gửi đi đâu.</p>
+    <label for="tepXml">Chọn KhoaRieng.xml</label>
+    <input type="file" id="tepXml" accept=".xml">
+    <label for="mk1">Đặt mật khẩu mới, ít nhất 12 ký tự</label>
+    <input type="password" id="mk1" autocomplete="new-password">
+    <label for="mk2">Gõ lại mật khẩu</label>
+    <input type="password" id="mk2" autocomplete="new-password">
+    <button id="nutMaHoa" class="chinh">Tạo file khoa-ma-hoa.txt</button>
+  </details>
+</section>
+
+<section id="manMo" hidden>
+  <div class="the">
+    <h2>Mở khóa</h2>
+    <label for="mkMo">Mật khẩu</label>
+    <input type="password" id="mkMo" autocomplete="current-password">
+    <button id="nutMo" class="chinh">Mở</button>
+  </div>
+</section>
+
+<section id="manTao" hidden>
+  <div class="the">
+    <label for="ten">Tên tài khoản</label>
+    <input id="ten" autocomplete="off" placeholder="Nguyen Van A - Cong ty X">
+    <label for="may">Mã máy khách gửi</label>
+    <div class="hang"><input id="may" class="mono" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button id="nutDan" class="nhe">Dán</button></div>
+    <label class="tich"><input type="checkbox" id="coHan" checked> Có thời hạn đến</label>
+    <input type="date" id="han">
+    <button id="nutTao" class="chinh">Tạo mã kích hoạt</button>
+  </div>
+  <div class="the" id="ketQua" hidden>
+    <h2 id="tieuDeMa"></h2>
+    <textarea id="ma" class="mono" rows="7" readonly></textarea>
+    <div class="hang"><button id="nutChia" class="chinh">Gửi cho khách</button><button id="nutChep" class="nhe">Chép mã</button></div>
+  </div>
+  <div class="the">
+    <h2>Đã cấp trên điện thoại này</h2>
+    <ul id="nhatKy"></ul>
+    <button id="nutChepNk" class="nhe">Chép danh sách</button>
+  </div>
+  <details class="the">
+    <summary>Xóa khóa khỏi điện thoại</summary>
+    <p>Dùng khi đổi hoặc bán máy. Danh sách đã cấp ở đây cũng bị xóa. Khóa gốc trên máy tính không bị ảnh hưởng.</p>
+    <button id="nutXoa" class="nguy">Xóa khóa</button>
+  </details>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
