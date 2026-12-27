@@ -2,7 +2,7 @@
 // Tạo mã kích hoạt T.concrete trên điện thoại. Mã giống hệt mã của TaoMaKichHoat.exe:
 //   TC1.<base64url(tên|mã máy|hạn)>.<base64url(chữ ký RSA-SHA256)>
 // Khóa bí mật luôn được mã hóa bằng mật khẩu (PBKDF2 + AES-GCM) khi lưu; trang không gửi gì ra mạng.
-const KHOA_CONG_KHAI = '1QaV1hMUs93DXB56KN7wLwWJmP/rw8gtuN6LJR5uAsitg9+gAvx+GkbsP9AnK11iW90ecsrLVlw1n7WCfC1hAA4WzVZ9hXs8AOqXISO+FkiMdqZqrTGYDq7L0i2iwqg+aS8nODn6YBlBLAn9F4SxAvPg6eTNa1Zt1u05Q3yWEFRGavEouIUnJ23zLy9rArN6JqiET6sjKCo+eUBOatySPRgF9PfmUSAEPaVAYmcoxFDrFVuTarjn0TYhfhx5Qrvgoms0tQr6HcwSqNfvjUGy2d52M8wJ7xHJwH3vf7H4vwSXmrtvXERGqjVWCUodSEQiQQXN3eZHPlfDfLZryHHp4Q==';   // chỉ để nhận ra đúng khóa của T.concrete
+const KHOA_CONG_KHAI = 'vWoHCyQPS+tFpJPYyU//Y7sm2V7a1cjWP7gSyw1QzAm+TMkD+KypQmJjhYCPz/ih83ODEu/7iW/5RlJ36pV63nSgTQETbompR5HuRT6QLajs4YOcCDmoyVkfjvfBCuUUxjolN2U7FAjs3dGVZd4jyCIfkvIkhlOzUouO7NHcvndgcJ+mtDkRL9RTk1tWuORL6Hixs7xi3rwljPCKhRycsV8TVHnbqWd7quXbqTMAEYQhojwwo9XkWpu6RbDBIy6I8LLsy3yS1d/tufl1v15NReL7BWMvrX2BZZZNqEcKc/lAD2Z279sxQWjRvpRm3TELYTQERKhfrunARB5uVnLxVQ==';   // chỉ để nhận ra đúng khóa của T.concrete
 const SO_VONG = 600000, KHO = 'taoma-tconcrete', TU_KHOA_SAU = 120000;
 const $ = id => document.getElementById(id);
 const utf8 = new TextEncoder(), chuUtf8 = new TextDecoder();
@@ -15,6 +15,7 @@ const b64url = b => b64(b).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g,
 
 function bao(chu, loi) { const o = $('bao'); o.textContent = chu; o.hidden = !chu; o.className = loi ? 'loi' : ''; if (chu) o.scrollIntoView({ block: 'nearest' }); }
 class Loi extends Error {}
+class KhoaCu extends Loi {}
 
 // ---------- Mã hóa bằng mật khẩu ----------
 async function taoAes(mk, muoi, vong) {
@@ -34,6 +35,9 @@ async function moGoi(chu, mk) {
   let ro;
   try { ro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: tuB64(g.iv) }, aes, tuB64(g.dl)); } catch { throw new Loi('Sai mật khẩu, hoặc file khóa bị hỏng.'); }
   const dl = JSON.parse(chuUtf8.decode(ro));
+  // Khóa đã nạp phải đúng khóa T.concrete đang phát hành, nếu không khách không dùng được mã
+  const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  if (!hex(tuB64(dl.khoa)).includes(hex(tuB64(KHOA_CONG_KHAI)))) throw new KhoaCu('Đây là khóa cũ, T.concrete đã đổi khóa mới. Hãy mã hóa lại KhoaRieng.xml mới trên máy tính.');
   return { aes, muoi, dl, ky: await nhapKhoa(tuB64(dl.khoa)) };
 }
 
@@ -160,7 +164,10 @@ khiBam('nutNap', async () => {
   bao('Đã nạp khóa. Giờ có thể xóa file khoa-ma-hoa.txt trên điện thoại.');
 });
 khiBam('nutMo', async () => {
-  phien = await moGoi(localStorage.getItem(KHO), $('mkMo').value);
+  try { phien = await moGoi(localStorage.getItem(KHO), $('mkMo').value); } catch (e) {
+    if (e instanceof KhoaCu) { localStorage.removeItem(KHO); khoaLai(); }   // bỏ khóa cũ để nạp khóa mới
+    throw e;
+  }
   $('mkMo').value = '';
   vaoManTao();
 });
